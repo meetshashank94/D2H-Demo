@@ -25,7 +25,7 @@ import { HomeComponent } from './home/home.component';
 import { AccountComponent } from './account/account.component';
 
 //created directive
-import { OnlyNumber } from '../app/_directives/onlynumber.component';
+import { OnlyNumber } from '../app/_directives/onlyNumber.component';
 import { OnlyComma } from '../app/_directives/onlyComma.component';
 import { PacksComponent } from './packs/packs.component';
 import { UserDetailsComponent } from './user-details/user-details.component'
