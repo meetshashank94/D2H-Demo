@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, Validators, Form, FormGroup } from '@angular/forms';
+import { UntypedFormBuilder, Validators, Form, UntypedFormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 
 import { SharedService } from '../services/sharedService';
@@ -14,11 +14,11 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class UserDetailsComponent implements OnInit {
 
-  userDetailForm: FormGroup;
+  userDetailForm: UntypedFormGroup;
   subscription: Subscription;
   presentAccountBalance: number;
 
-  constructor(private formBuilder: FormBuilder,
+  constructor(private formBuilder: UntypedFormBuilder,
     private sharedService: SharedService,
     private toastrService: ToastrService
   ) {

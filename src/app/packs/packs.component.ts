@@ -1,6 +1,6 @@
 import { Component, OnInit, OnChanges } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms';
+import { UntypedFormBuilder, Validators, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 
 import { ChannelPack } from './../models/channelPack';
 import { IndividualChannels } from './../models/individualChannels';
@@ -22,13 +22,13 @@ export class PacksComponent implements OnInit, OnChanges {
   presentAccountBalance: number;
   packageCost: number;
   combinedPackCost: number;
-  subscriptionForm: FormGroup;
+  subscriptionForm: UntypedFormGroup;
   baseSubscriptiondata: any;
   basePackObj: ChannelPack;
   channelsFoundInForm: IndividualChannels[];
   servicesFoundInForm: AdditionalServices[];
-  channelsAdded: FormControl;
-  servicesAdded: FormControl;
+  channelsAdded: UntypedFormControl;
+  servicesAdded: UntypedFormControl;
 
   channelPacks: ChannelPack[] = [
     { id: 'Silver', viewValue: ['Zee', 'Sony', 'Star Plus'], price: 50 },
@@ -49,7 +49,7 @@ export class PacksComponent implements OnInit, OnChanges {
   ]
 
 
-  constructor(private formBuilder: FormBuilder,
+  constructor(private formBuilder: UntypedFormBuilder,
     private sharedService: SharedService,
     private toastrService: ToastrService) {
 
@@ -107,8 +107,8 @@ export class PacksComponent implements OnInit, OnChanges {
 
   ngOnInit() {
     this.combinedPackCost = 0;
-    this.channelsAdded = new FormControl([], Validators.required);
-    this.servicesAdded = new FormControl([], Validators.required);
+    this.channelsAdded = new UntypedFormControl([], Validators.required);
+    this.servicesAdded = new UntypedFormControl([], Validators.required);
 
     this.ngOnChanges();
   }
