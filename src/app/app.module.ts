@@ -11,13 +11,10 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { ToastrModule } from 'ngx-toastr';
 
 // Angular Material Import
-import {
-  MatButtonModule,
-  MatCardModule,
-  MatInputModule,
-  MatListModule,
-
-} from '@angular/material';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
 
 //created component
 import { HeaderComponent } from './common/header/header.component';
