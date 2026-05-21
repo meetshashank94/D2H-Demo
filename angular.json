@@ -132,5 +132,8 @@
       }
     }
   },
-  "defaultProject": "D2H-Demo"
+  "defaultProject": "D2H-Demo",
+  "cli": {
+    "analytics": "37df91be-dca4-4b6b-a08e-71768dd32b3b"
+  }
 }
