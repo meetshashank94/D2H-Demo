@@ -1,13 +1,15 @@
 import { Component, OnInit, OnChanges } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Observable } from 'rxjs';
 import { UntypedFormBuilder, Validators, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import { Store } from '@ngrx/store';
 
 import { ChannelPack } from './../models/channelPack';
 import { IndividualChannels } from './../models/individualChannels';
 import { AdditionalServices } from './../models/additionalServices';
 
-
-import { SharedService } from '../services/sharedService';
+import { D2hState } from '../store/d2h.state';
+import * as D2hActions from '../store/d2h.actions';
+import { selectAccountBalance, selectSubscribedPack, selectSubscribedChannels, selectSubscribedServices } from '../store/d2h.selectors';
 
 import { ToastrService } from 'ngx-toastr';
 
@@ -18,15 +20,16 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class PacksComponent implements OnInit, OnChanges {
 
-  subscription: Subscription;
+  accountBalance$: Observable<number>;
+  subscribedPack$: Observable<{ basePack: string; duration: number } | null>;
+  subscribedChannels$: Observable<IndividualChannels[]>;
+  subscribedServices$: Observable<AdditionalServices[]>;
+
   presentAccountBalance: number;
   packageCost: number;
   combinedPackCost: number;
   subscriptionForm: UntypedFormGroup;
-  baseSubscriptiondata: any;
   basePackObj: ChannelPack;
-  channelsFoundInForm: IndividualChannels[];
-  servicesFoundInForm: AdditionalServices[];
   channelsAdded: UntypedFormControl;
   servicesAdded: UntypedFormControl;
 
@@ -40,21 +43,26 @@ export class PacksComponent implements OnInit, OnChanges {
     { id: 1, viewValue: 'Sony', price: 15 },
     { id: 2, viewValue: 'Star Plus', price: 20 },
     { id: 4, viewValue: 'Discovery', price: 10 },
-    { id: 5, viewValue: 'NatGeo', 'price': 20 }
+    { id: 5, viewValue: 'NatGeo', price: 20 }
   ];
 
   services: AdditionalServices[] = [
     { id: 0, viewValue: 'LearnEnglish', price: 200 },
     { id: 1, viewValue: 'LearnCooking', price: 100 }
-  ]
+  ];
 
 
   constructor(private formBuilder: UntypedFormBuilder,
-    private sharedService: SharedService,
+    private store: Store<{ d2h: D2hState }>,
     private toastrService: ToastrService) {
 
-    this.subscription = this.sharedService.getCurrentAccountBalance().subscribe(amount => {
-      this.presentAccountBalance = amount;
+    this.accountBalance$ = this.store.select(selectAccountBalance);
+    this.subscribedPack$ = this.store.select(selectSubscribedPack);
+    this.subscribedChannels$ = this.store.select(selectSubscribedChannels);
+    this.subscribedServices$ = this.store.select(selectSubscribedServices);
+
+    this.accountBalance$.subscribe(balance => {
+      this.presentAccountBalance = balance;
     });
 
     this.subscriptionForm = this.formBuilder.group({
@@ -63,7 +71,7 @@ export class PacksComponent implements OnInit, OnChanges {
     });
 
   }
-  
+
   ngOnChanges(): void {
 
     this.subscriptionForm.controls.basePack.valueChanges.subscribe(val => {
@@ -114,7 +122,7 @@ export class PacksComponent implements OnInit, OnChanges {
   }
 
 
-  calculateDiscount(discount, combinedPackCost) {
+  calculateDiscount(discount: number, combinedPackCost: number) {
 
     return combinedPackCost * discount / 100;
 
@@ -127,10 +135,14 @@ export class PacksComponent implements OnInit, OnChanges {
         this.subscriptionForm.reset();
       }
       else {
-        this.baseSubscriptiondata = this.subscriptionForm.getRawValue();
-        this.sharedService.setCurrentAccountBalance(this.presentAccountBalance - this.packageCost);
-        this.toastrService.info('Updated account balance is INR ' + this.presentAccountBalance + '.')
-        this.toastrService.success(this.baseSubscriptiondata.basePack +' Channel pack subscribed for a duration of ' + this.baseSubscriptiondata.duration + ' month/s. An Email and SMS has been sent successfully.');
+        const formData = this.subscriptionForm.getRawValue();
+        this.store.dispatch(D2hActions.subscribePack({
+          basePack: formData.basePack,
+          duration: formData.duration,
+          cost: this.packageCost
+        }));
+        this.toastrService.info('Updated account balance is INR ' + (this.presentAccountBalance - this.packageCost) + '.');
+        this.toastrService.success(formData.basePack + ' Channel pack subscribed for a duration of ' + formData.duration + ' month/s. An Email and SMS has been sent successfully.');
         this.subscriptionForm.reset();
       }
 
@@ -138,96 +150,89 @@ export class PacksComponent implements OnInit, OnChanges {
   }
 
   addChannels() {
-    this.channelsFoundInForm = [];
-    let channelsCost;
-    channelsCost = 0;
+    const channelsFoundInForm: IndividualChannels[] = [];
+    let channelsCost = 0;
 
     let individualChannelsInForm = this.channelsAdded.value.replace(/\s/g, '');
     individualChannelsInForm = individualChannelsInForm.split(',');
 
-    individualChannelsInForm.forEach(element => {
+    individualChannelsInForm.forEach((element: string) => {
       this.channels.forEach(channel => {
         if (channel.viewValue.toLowerCase().replace(/\s/g, '') === element.toLowerCase()) {
-          this.channelsFoundInForm.push(channel);
+          channelsFoundInForm.push(channel);
         }
       });
     });
-    if (this.baseSubscriptiondata != undefined) {
-      if (this.channelsFoundInForm.length != individualChannelsInForm.length) {
-        this.toastrService.error('Enter correct channel name.');
-      }
-      else {
-        this.channelsFoundInForm.forEach(channel => {
-          channelsCost += channel.price;
-        })
-        if (this.presentAccountBalance < channelsCost) {
-          this.channelsFoundInForm = [];
-          this.channelsAdded.setValue([]);
-          this.toastrService.error('You do not have enough funds. Kindly recharge your account.');
+
+    this.subscribedPack$.subscribe(pack => {
+      if (pack != null) {
+        if (channelsFoundInForm.length !== individualChannelsInForm.length) {
+          this.toastrService.error('Enter correct channel name.');
         }
         else {
-          this.presentAccountBalance -= channelsCost;
-          this.sharedService.setCurrentAccountBalance(this.presentAccountBalance);
-          this.channelsAdded.setValue([]);
-          this.toastrService.info('Updated acocunt balance is INR '+ this.presentAccountBalance +'.');
-          this.toastrService.success('Additional Channels have added successfully.');
+          channelsFoundInForm.forEach(channel => {
+            channelsCost += channel.price;
+          });
+          if (this.presentAccountBalance < channelsCost) {
+            this.channelsAdded.setValue([]);
+            this.toastrService.error('You do not have enough funds. Kindly recharge your account.');
+          }
+          else {
+            this.store.dispatch(D2hActions.addChannels({ channels: channelsFoundInForm, cost: channelsCost }));
+            this.channelsAdded.setValue([]);
+            this.toastrService.info('Updated account balance is INR ' + (this.presentAccountBalance - channelsCost) + '.');
+            this.toastrService.success('Additional Channels have added successfully.');
+          }
         }
-
       }
-    }
-    else {
-      this.toastrService.error('Subscribe to a Channel pack first.');
-      this.channelsAdded.setValue([]);
-
-    }
-
-
+      else {
+        this.toastrService.error('Subscribe to a Channel pack first.');
+        this.channelsAdded.setValue([]);
+      }
+    }).unsubscribe();
   }
 
   addServices() {
-    this.servicesFoundInForm = [];
-    let servicesCost: number;
-    servicesCost = 0;
+    const servicesFoundInForm: AdditionalServices[] = [];
+    let servicesCost = 0;
 
     let additionalServicesInForm = this.servicesAdded.value.replace(/\s/g, '');
     additionalServicesInForm = additionalServicesInForm.split(',');
 
-    additionalServicesInForm.forEach(element => {
+    additionalServicesInForm.forEach((element: string) => {
       this.services.forEach(service => {
         if (service.viewValue.toLowerCase().replace(/\s/g, '') === element.toLowerCase()) {
-          this.servicesFoundInForm.push(service);
+          servicesFoundInForm.push(service);
         }
       });
     });
 
-    if (this.baseSubscriptiondata != undefined) {
-      if (this.servicesFoundInForm.length != additionalServicesInForm.length) {
-        this.toastrService.error('Enter correct service name.')
-      }
-      else {
-        this.servicesFoundInForm.forEach(service => {
-          servicesCost += service.price;
-        })
-        if (this.presentAccountBalance < servicesCost) {
-          this.servicesFoundInForm = [];
-          this.servicesAdded.setValue([]);
-          this.toastrService.error('You do not have enough funds. Kindly recharge your account.');
+    this.subscribedPack$.subscribe(pack => {
+      if (pack != null) {
+        if (servicesFoundInForm.length !== additionalServicesInForm.length) {
+          this.toastrService.error('Enter correct service name.');
         }
         else {
-          this.presentAccountBalance -= servicesCost;
-          this.sharedService.setCurrentAccountBalance(this.presentAccountBalance);
-          this.servicesAdded.setValue([]);
-          this.toastrService.info('Updated acocunt balance is INR '+ this.presentAccountBalance +'.');
-          this.toastrService.success('Additional Services have been added successfully.');
+          servicesFoundInForm.forEach(service => {
+            servicesCost += service.price;
+          });
+          if (this.presentAccountBalance < servicesCost) {
+            this.servicesAdded.setValue([]);
+            this.toastrService.error('You do not have enough funds. Kindly recharge your account.');
+          }
+          else {
+            this.store.dispatch(D2hActions.addServices({ services: servicesFoundInForm, cost: servicesCost }));
+            this.servicesAdded.setValue([]);
+            this.toastrService.info('Updated account balance is INR ' + (this.presentAccountBalance - servicesCost) + '.');
+            this.toastrService.success('Additional Services have been added successfully.');
+          }
         }
       }
-    }
-    else {
-      this.toastrService.error('Subscribe to a Channel pack first.');
-      this.servicesAdded.setValue([]);
-
-    }
-
+      else {
+        this.toastrService.error('Subscribe to a Channel pack first.');
+        this.servicesAdded.setValue([]);
+      }
+    }).unsubscribe();
   }
 
 }

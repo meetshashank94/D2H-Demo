@@ -137,12 +137,12 @@
                             Subscribed Channel Pack
                         </mat-card-subtitle>
                         <div class="col-lg-12 col-sm-12 col-md-12 custPad" >
-                            <mat-list *ngIf="baseSubscriptiondata">
+                            <mat-list *ngIf="subscribedPack$ | async as subscribedPack">
                                 <mat-list-item>
-                                    Channel pack : {{baseSubscriptiondata?.basePack}}
+                                    Channel pack : {{subscribedPack.basePack}}
                                 </mat-list-item>
                                 <mat-list-item>
-                                    Duration in months : {{baseSubscriptiondata?.duration}}
+                                    Duration in months : {{subscribedPack.duration}}
                                 </mat-list-item>
 
                             </mat-list>
@@ -151,7 +151,7 @@
                             Additional Channels
                         </mat-card-subtitle>
                         <div class="col-lg-12 col-sm-12 col-md-12 custPad">
-                            <mat-list *ngFor="let channel of channelsFoundInForm">
+                            <mat-list *ngFor="let channel of subscribedChannels$ | async">
                                 <mat-list-item>
                                     {{channel.viewValue}}
                                 </mat-list-item>
@@ -161,7 +161,7 @@
                             Additional Services
                         </mat-card-subtitle>
                         <div class="col-lg-12 col-sm-12 col-md-12  custPad" >
-                            <mat-list *ngFor="let service of servicesFoundInForm">
+                            <mat-list *ngFor="let service of subscribedServices$ | async">
                                 <mat-list-item>
                                     {{service.viewValue}}
                                 </mat-list-item>

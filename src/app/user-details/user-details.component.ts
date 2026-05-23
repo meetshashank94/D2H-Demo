@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, Validators, Form, UntypedFormGroup } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { UntypedFormBuilder, Validators, UntypedFormGroup } from '@angular/forms';
+import { Observable } from 'rxjs';
+import { Store } from '@ngrx/store';
 
-import { SharedService } from '../services/sharedService';
+import { D2hState } from '../store/d2h.state';
+import { selectAccountBalance } from '../store/d2h.selectors';
 
 import { ToastrService } from 'ngx-toastr';
 
@@ -15,17 +17,14 @@ import { ToastrService } from 'ngx-toastr';
 export class UserDetailsComponent implements OnInit {
 
   userDetailForm: UntypedFormGroup;
-  subscription: Subscription;
-  presentAccountBalance: number;
+  accountBalance$: Observable<number>;
 
   constructor(private formBuilder: UntypedFormBuilder,
-    private sharedService: SharedService,
+    private store: Store<{ d2h: D2hState }>,
     private toastrService: ToastrService
   ) {
 
-    this.subscription = this.sharedService.getCurrentAccountBalance().subscribe(amount => {
-      this.presentAccountBalance = amount;
-    });
+    this.accountBalance$ = this.store.select(selectAccountBalance);
 
     this.userDetailForm = this.formBuilder.group({
       email: ['john@example.com', [Validators.required, Validators.email]],
@@ -39,8 +38,7 @@ export class UserDetailsComponent implements OnInit {
 
   saveUserDetails() {
     if (this.userDetailForm.valid) {
-      let userData = this.userDetailForm.getRawValue();
-      this.toastrService.success('Email and phone has been updated succesfully.')
+      this.toastrService.success('Email and phone has been updated succesfully.');
       this.userDetailForm.reset();
     }
   }
