@@ -20,7 +20,7 @@
                                         <p matLine id="pLarge">{{pack.id}}</p>
 
                                         <p matLine id="smallText">
-                                            Channels included : {{ pack.viewValue }}
+                                            Channels included : {{ pack.viewValue.join(', ') }}
                                         </p>
                                         <p matLine id="smallText">
                                             {{pack.price | currency : 'INR'}} /month

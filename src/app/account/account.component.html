@@ -33,7 +33,7 @@
 
                         </div>
                         <div class="col-lg-6 no-padding">
-                            <button mat-raised-button class="float-right buttomMargin"
+                            <button mat-raised-button [disabled]="!rechargeAmount" class="float-right buttomMargin"
                                 (click)="updateBalance()">Recharge
                             </button>
                         </div>

@@ -27,8 +27,8 @@ export class UserDetailsComponent implements OnInit {
     this.accountBalance$ = this.store.select(selectAccountBalance);
 
     this.userDetailForm = this.formBuilder.group({
-      email: ['john@example.com', [Validators.required, Validators.email]],
-      mobile: ['9999999999', [Validators.required, Validators.minLength(10)]]
+      email: ['', [Validators.required, Validators.email]],
+      mobile: ['', [Validators.required, Validators.minLength(10)]]
     });
   }
 

@@ -35,7 +35,7 @@ export class PacksComponent implements OnInit, OnChanges {
 
   channelPacks: ChannelPack[] = [
     { id: 'Silver', viewValue: ['Zee', 'Sony', 'Star Plus'], price: 50 },
-    { id: 'Gold', viewValue: ['Zee', 'Sony', 'Star Plus', 'Discovery', 'NatGeo'], price: 100 }
+    { id: 'Gold', viewValue: ['Animal Planet', 'The History Channel', 'Cartoon Network', 'Discovery', 'NatGeo'], price: 100 }
   ];
 
   channels: IndividualChannels[] = [
@@ -47,8 +47,8 @@ export class PacksComponent implements OnInit, OnChanges {
   ];
 
   services: AdditionalServices[] = [
-    { id: 0, viewValue: 'LearnEnglish', price: 200 },
-    { id: 1, viewValue: 'LearnCooking', price: 100 }
+    { id: 0, viewValue: 'Photography 101', price: 200 },
+    { id: 1, viewValue: 'Cooking 101', price: 100 }
   ];
 
 
