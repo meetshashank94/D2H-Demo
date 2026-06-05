@@ -10,6 +10,10 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ToastrModule } from 'ngx-toastr';
 
+// ngrx
+import { StoreModule } from '@ngrx/store';
+import { d2hReducer } from './store';
+
 // Angular Material Import
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -22,7 +26,7 @@ import { HomeComponent } from './home/home.component';
 import { AccountComponent } from './account/account.component';
 
 //created directive
-import { OnlyNumber } from '../app/_directives/onlyNumber.component';
+import { OnlyNumber } from '../app/_directives/onlynumber.component';
 import { OnlyComma } from '../app/_directives/onlyComma.component';
 import { PacksComponent } from './packs/packs.component';
 import { UserDetailsComponent } from './user-details/user-details.component'
@@ -57,7 +61,10 @@ import { UserDetailsComponent } from './user-details/user-details.component'
 
     // external packages
     NgSelectModule,
-    ToastrModule.forRoot()
+    ToastrModule.forRoot(),
+
+    // ngrx store
+    StoreModule.forRoot({ d2h: d2hReducer })
   ],
   providers: [],
   bootstrap: [AppComponent]

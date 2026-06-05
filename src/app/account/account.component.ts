@@ -1,7 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
 
-import { SharedService } from '../services/sharedService';
+import { D2hState } from '../store/d2h.state';
+import { recharge } from '../store/d2h.actions';
+import { selectAccountBalance } from '../store/d2h.selectors';
 
 import { ToastrService } from 'ngx-toastr';
 
@@ -12,39 +15,29 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class AccountComponent implements OnInit {
 
-  presentAccountBalance: number;
+  accountBalance$: Observable<number>;
   rechargeAmount: number;
-  subscription: Subscription;
 
-  constructor(private sharedService: SharedService,
+  constructor(private store: Store<{ d2h: D2hState }>,
     private toastrService: ToastrService) {
-
-    this.subscription = this.sharedService.getCurrentAccountBalance().subscribe(amount => {
-      this.presentAccountBalance = amount;
-    });
-
+    this.accountBalance$ = this.store.select(selectAccountBalance);
   }
 
   ngOnInit() {
-    this.presentAccountBalance = 100;
     this.rechargeAmount = 500;
-
-    this.sharedService.setCurrentAccountBalance(this.presentAccountBalance);
   }
 
   updateBalance() {
-    this.presentAccountBalance += +this.rechargeAmount;
-    this.sharedService.setCurrentAccountBalance(this.presentAccountBalance);
-    this.toastrService.success('Account recharged successfully by INR ' + this.rechargeAmount + '. Current Account Balance is INR ' + this.presentAccountBalance + '.');
+    this.store.dispatch(recharge({ amount: +this.rechargeAmount }));
+    this.toastrService.success('Account recharged successfully by INR ' + this.rechargeAmount + '.');
   }
 
-  onlyNumber(event) {
+  onlyNumber(event: KeyboardEvent) {
     const charCode = (event.which) ? event.which : event.keyCode;
     if (charCode > 31 && charCode < 48 || charCode > 57) {
       return false;
     }
-    else
-      true;
+    return true;
   }
 
 }
